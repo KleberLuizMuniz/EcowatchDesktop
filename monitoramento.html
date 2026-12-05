@@ -49,12 +49,20 @@
   <main class="conteudo-principal container-fluid px-4 d-flex flex-column flex-grow-1 gap-3">
     <div class="row justify-content-center">
       <div class="col-12 col-md-8 col-lg-5 d-flex justify-content-center">
-        <div class="wrapper-select-floresta">
-          <select id="selectFloresta" class="select-floresta" aria-label="Selecionar floresta">
-            <option value="" selected>Selecionar floresta</option>
-            <option value="tapajos">Floresta Nacional do Tapajós</option>
-          </select>
-          <i class="bi bi-chevron-down seta-select-floresta" aria-hidden="true"></i>
+        <div class="custom-select-wrapper wrapper-select-floresta" id="wrapperFloresta">
+          <input type="hidden" id="selectFloresta" value="" />
+          <button type="button" class="select-floresta d-flex align-items-center justify-content-between" id="btnFloresta" aria-expanded="false">
+            <span id="textoFloresta">Selecionar floresta</span>
+            <i class="bi bi-chevron-down seta-select-floresta" aria-hidden="true"></i>
+          </button>
+          <ul class="custom-select-menu menu-floresta" id="menuFloresta" role="listbox">
+            <li class="custom-select-option opcao-status-1" data-value="" data-label="Selecionar floresta" role="option">
+              Selecionar floresta
+            </li>
+            <li class="custom-select-option opcao-status-2" data-value="tapajos" data-label="Floresta Nacional do Tapajós" role="option">
+              Floresta Nacional do Tapajós
+            </li>
+          </ul>
         </div>
       </div>
     </div>
@@ -77,14 +85,23 @@
             </button>
           </div>
 
-          <div class="wrapper-select-status">
-            <select id="filtroStatus" class="select-status-filtro" aria-label="Filtrar por status">
-              <option value="todos" selected>Todos os status</option>
-              <option value="online">Online</option>
-              <option value="offline">Offline</option>
-              <option value="alerta">Em alerta</option>
-            </select>
-            <i class="bi bi-chevron-down seta-select-status" aria-hidden="true"></i>
+          <div class="custom-select-wrapper wrapper-select-status" id="wrapperStatusFiltro">
+            <input type="hidden" id="filtroStatus" value="todos" />
+            <button type="button" class="select-status-filtro d-flex align-items-center justify-content-between" id="btnFiltroStatus" aria-expanded="false">
+              <span id="textoFiltroStatus">Todos os status</span>
+              <i class="bi bi-chevron-down seta-select-status" aria-hidden="true"></i>
+            </button>
+            <ul class="custom-select-menu menu-status-filtro" id="menuFiltroStatus" role="listbox">
+              <li class="custom-select-option opcao-status-1" data-value="online" data-label="Online" role="option">
+                Online
+              </li>
+              <li class="custom-select-option opcao-status-2" data-value="offline" data-label="Offline" role="option">
+                Offline
+              </li>
+              <li class="custom-select-option opcao-status-3" data-value="alerta" data-label="Em alerta" role="option">
+                Em alerta
+              </li>
+            </ul>
           </div>
 
           <div class="lista-placas d-flex flex-column gap-2">
@@ -207,6 +224,15 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const selectFloresta = document.getElementById("selectFloresta");
+    const btnFloresta = document.getElementById("btnFloresta");
+    const textoFloresta = document.getElementById("textoFloresta");
+    const menuFloresta = document.getElementById("menuFloresta");
+
+    const filtroStatus = document.getElementById("filtroStatus");
+    const btnFiltroStatus = document.getElementById("btnFiltroStatus");
+    const textoFiltroStatus = document.getElementById("textoFiltroStatus");
+    const menuFiltroStatus = document.getElementById("menuFiltroStatus");
+
     const conteudoMonitoramento = document.getElementById("conteudoMonitoramento");
     const buscaGlobal = document.getElementById("buscaGlobal");
     const caixaBuscaTopo = document.getElementById("caixaBuscaTopo");
@@ -214,7 +240,46 @@
     const buscaPlaca = document.getElementById("buscaPlaca");
     const caixaBuscaPlaca = document.getElementById("caixaBuscaPlaca");
     const limparBuscaPlaca = document.getElementById("limparBuscaPlaca");
-    const filtroStatus = document.getElementById("filtroStatus");
+
+    function configurarDropdownCustomizado(config) {
+      config.btnEl.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const jaAberto = config.menuEl.classList.contains("aberto");
+        fecharTodosDropdownsCustomizados();
+        if (!jaAberto) {
+          config.menuEl.classList.add("aberto");
+          config.btnEl.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      config.menuEl.querySelectorAll(".custom-select-option").forEach(function (opcao) {
+        opcao.addEventListener("click", function (event) {
+          event.stopPropagation();
+          const valor = opcao.getAttribute("data-value");
+          const rotulo = opcao.getAttribute("data-label");
+
+          config.inputEl.value = valor;
+          config.textoEl.textContent = rotulo;
+          config.menuEl.classList.remove("aberto");
+          config.btnEl.setAttribute("aria-expanded", "false");
+
+          if (config.aoSelecionar) {
+            config.aoSelecionar(valor, rotulo);
+          }
+        });
+      });
+    }
+
+    function fecharTodosDropdownsCustomizados() {
+      [menuFloresta, menuFiltroStatus].forEach(function (menu) {
+        menu.classList.remove("aberto");
+      });
+      [btnFloresta, btnFiltroStatus].forEach(function (btn) {
+        btn.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    document.addEventListener("click", fecharTodosDropdownsCustomizados);
 
     function configurarBuscaInterativa(inputEl, caixaEl, btnLimparEl, aoAlterar) {
       function atualizarVisualBusca() {
@@ -241,11 +306,17 @@
       });
     }
 
-    selectFloresta.addEventListener("change", function () {
-      if (selectFloresta.value === "tapajos") {
-        conteudoMonitoramento.classList.remove("d-none");
-      } else {
-        conteudoMonitoramento.classList.add("d-none");
+    configurarDropdownCustomizado({
+      btnEl: btnFloresta,
+      textoEl: textoFloresta,
+      menuEl: menuFloresta,
+      inputEl: selectFloresta,
+      aoSelecionar: function (valor) {
+        if (valor === "tapajos") {
+          conteudoMonitoramento.classList.remove("d-none");
+        } else {
+          conteudoMonitoramento.classList.add("d-none");
+        }
       }
     });
 
@@ -286,9 +357,16 @@
       });
     }
 
+    configurarDropdownCustomizado({
+      btnEl: btnFiltroStatus,
+      textoEl: textoFiltroStatus,
+      menuEl: menuFiltroStatus,
+      inputEl: filtroStatus,
+      aoSelecionar: aplicarFiltrosPlacas
+    });
+
     configurarBuscaInterativa(buscaPlaca, caixaBuscaPlaca, limparBuscaPlaca, aplicarFiltrosPlacas);
     configurarBuscaInterativa(buscaGlobal, caixaBuscaTopo, limparBuscaGlobal, aplicarFiltrosPlacas);
-    filtroStatus.addEventListener("change", aplicarFiltrosPlacas);
 
     document.querySelectorAll(".status-option").forEach(function (opcao) {
       opcao.addEventListener("click", function (event) {

@@ -18,9 +18,11 @@
 
   --cor-floresta-bg: rgba(150, 235, 79, 0.5);
   --cor-status-select: #CBFCFF;
+
   --cor-opcao-1: linear-gradient(0deg, rgba(255, 254, 254, 0.5), rgba(255, 254, 254, 0.5)), #26C5EF;
   --cor-opcao-2: #26C5EF;
   --cor-opcao-3: linear-gradient(0deg, rgba(1, 41, 33, 0.25), rgba(1, 41, 33, 0.25)), #26C5EF;
+  --cor-traco-012921: #012921;
 
   --cor-painel-bg: rgba(203, 252, 255, 0.18);
   --cor-placa-bg: rgba(203, 252, 255, 0.45);
@@ -148,16 +150,19 @@ body {
   max-height: calc(100vh - 62px);
 }
 
-.wrapper-select-floresta {
+.custom-select-wrapper {
   position: relative;
   width: 100%;
+}
+
+.wrapper-select-floresta {
   max-width: 520px;
 }
 
 .select-floresta {
   width: 100%;
   height: 50px;
-  padding: 0 46px 0 22px;
+  padding: 0 20px;
   border: none;
   border-radius: 14px;
   background-color: var(--cor-floresta-bg);
@@ -165,21 +170,50 @@ body {
   font-size: var(--tam-32);
   font-weight: 700;
   color: var(--cor-texto);
-  text-align: left;
-  appearance: none;
-  -webkit-appearance: none;
   cursor: pointer;
   outline: none;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
 }
 
 .seta-select-floresta {
-  position: absolute;
-  right: 18px;
-  top: 50%;
-  transform: translateY(-50%);
   font-size: var(--tam-20);
   pointer-events: none;
+}
+
+.custom-select-menu {
+  list-style: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background-color: rgba(255, 254, 254, 0.92);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+.custom-select-menu.aberto {
+  display: flex;
+}
+
+.custom-select-option {
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-family: var(--font-work-sans);
+  font-size: var(--tam-16);
+  font-weight: 600;
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.custom-select-option:hover {
+  filter: brightness(1.06);
+  transform: translateX(2px);
 }
 
 .painel-placas {
@@ -235,14 +269,10 @@ body {
   opacity: 0.85;
 }
 
-.wrapper-select-status {
-  position: relative;
-}
-
 .select-status-filtro {
   width: 100%;
-  height: 35px;
-  padding: 0 36px 0 14px;
+  height: 36px;
+  padding: 0 14px;
   border: none;
   border-radius: 10px;
   background-color: var(--cor-status-select);
@@ -250,32 +280,28 @@ body {
   font-size: var(--tam-16);
   font-weight: 600;
   color: var(--cor-texto);
-  appearance: none;
-  -webkit-appearance: none;
   cursor: pointer;
   outline: none;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
 .seta-select-status {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
   font-size: 14px;
   pointer-events: none;
 }
 
-.select-status-filtro option:nth-child(2) {
+.opcao-status-1 {
   background: var(--cor-opcao-1);
 }
 
-.select-status-filtro option:nth-child(3) {
+.opcao-status-2 {
   background: var(--cor-opcao-2);
+  border: 3px solid var(--cor-traco-012921);
 }
 
-.select-status-filtro option:nth-child(4) {
+.opcao-status-3 {
   background: var(--cor-opcao-3);
+  border: 3px solid var(--cor-traco-012921);
 }
 
 .card-placa {
@@ -310,12 +336,12 @@ body {
 }
 
 .menu-status-opcoes {
-  min-width: 145px;
-  padding: 4px;
-  border-radius: 10px;
+  min-width: 155px;
+  padding: 6px;
+  border-radius: 12px;
   border: none;
-  overflow: hidden;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  background-color: rgba(255, 254, 254, 0.92);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
 }
 
 .menu-status-opcoes .status-option {
@@ -323,9 +349,16 @@ body {
   font-size: var(--tam-16);
   font-weight: 600;
   color: var(--cor-texto);
-  border-radius: 6px;
-  margin-bottom: 2px;
+  border-radius: 8px;
+  padding: 7px 12px;
+  margin-bottom: 5px;
   cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.menu-status-opcoes .status-option:hover {
+  filter: brightness(1.06);
+  transform: translateX(2px);
 }
 
 .menu-status-opcoes li:nth-child(1) .status-option {
@@ -334,10 +367,12 @@ body {
 
 .menu-status-opcoes li:nth-child(2) .status-option {
   background: var(--cor-opcao-2);
+  border: 3px solid var(--cor-traco-012921);
 }
 
 .menu-status-opcoes li:nth-child(3) .status-option {
   background: var(--cor-opcao-3);
+  border: 3px solid var(--cor-traco-012921);
   margin-bottom: 0;
 }
 
